@@ -473,35 +473,32 @@ QCalendarWidget QAbstractItemView {
 QMessageBox { background: #16161e; }
 QMessageBox QLabel { color: #d8d8e8; }
 /* ===== Кнопки левой панели ===== */
+/* ===== Кнопки левой панели (48×48) ===== */
 #left_pad_menu_button {
     background: transparent;
     color: #d8d8e8;
     border: none;
     border-radius: 4px;
-    padding: 6px 10px;
-    text-align: left;
-    font-size: 12px;
+    padding: 0;
+    min-width: 36px;
+    max-width: 36px;
+    min-height: 36px;
+    max-height: 36px;
+    qproperty-iconSize: 24px 24px;
 }
-#left_pad_menu_button:hover {
-    background: #22222f;
-    color: #ffffff;
-}
-#left_pad_menu_button:pressed {
+#left_pad_menu_button:hover { background: #2a2a3f; }
+#left_pad_menu_button:pressed { background: #3a3a52; }
+#left_pad_menu_button:checked {
     background: #2d2d44;
-    color: #ffffff;
-}
-#left_pad_menu_button:checked,
-#left_pad_menu_button:selected {
-    background: #2d2d44;
-    color: #ffffff;
     border-left: 2px solid #a78bfa;
-    padding-left: 8px;
 }
-#left_pad_menu_button:focus {
-    outline: none;
-    border: 1px solid #a78bfa;
-}
-#left_pad_menu_button:disabled {
-    color: #5a5a6e;
-    background: transparent;
+#left_pad_menu_button:focus { outline: none; }
+#left_pad_menu_button:disabled { color: #5a5a6e; }
+
+/* ===== Левая панель (чуть светлее основного окна) ===== */
+#left_menu_panel {
+    background: #1f1f2e;
+    border-right: 1px solid #2a2a3a;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 10px;
 }

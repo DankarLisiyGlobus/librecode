@@ -474,36 +474,32 @@ QCheckBox::indicator:unchecked:hover { border-color: #007acc; }
 
 QProgressBar:disabled { color: #6b6b6b; }
 
-/* ===== Кнопки левой панели ===== */
+/* ===== Кнопки левой панели (48×48) ===== */
 #left_pad_menu_button {
     background: transparent;
     color: #cccccc;
     border: none;
     border-radius: 4px;
-    padding: 6px 10px;
-    text-align: left;
-    font-size: 12px;
+    padding: 0;
+    min-width: 36px;
+    max-width: 36px;
+    min-height: 36px;
+    max-height: 36px;
+    qproperty-iconSize: 24px 24px;
 }
-#left_pad_menu_button:hover {
-    background: #2a2d2e;
-    color: #ffffff;
-}
-#left_pad_menu_button:pressed {
+#left_pad_menu_button:hover { background: #3a3a3a; }
+#left_pad_menu_button:pressed { background: #4a4a4a; }
+#left_pad_menu_button:checked {
     background: #37373d;
-    color: #ffffff;
-}
-#left_pad_menu_button:checked,
-#left_pad_menu_button:selected {
-    background: #37373d;
-    color: #ffffff;
     border-left: 2px solid #007acc;
-    padding-left: 8px;         /* компенсируем border-left */
 }
-#left_pad_menu_button:focus {
-    outline: none;
-    border: 1px solid #007fd4;
-}
-#left_pad_menu_button:disabled {
-    color: #6b6b6b;
-    background: transparent;
+#left_pad_menu_button:focus { outline: none; }
+#left_pad_menu_button:disabled { color: #6b6b6b; }
+
+/* ===== Левая панель (чуть светлее основного окна) ===== */
+#left_menu_panel {
+    background: #252526;
+    border-right: 1px solid #2a2a2a;
+    border-top-left-radius: 0;
+    border-bottom-left-radius: 10px;
 }

@@ -8,6 +8,7 @@ from PyQt6.QtWidgets import (
     QMenuBar, QFrame, QGraphicsDropShadowEffect, QMenu, QSizePolicy
 )
 from ui.main_ui import Ui_Form as main_ui_form
+import os
 
 def get_icon(kind):
     if kind == "app":
@@ -21,6 +22,18 @@ def get_icon(kind):
     elif kind == "close":
         return QIcon("icons/close.svg")
 
+def log(data):
+    print(data)
+
+def detach_all_widgets(layout):
+    while layout.count():
+        item = layout.takeAt(0)
+        widget = item.widget()
+        if widget is not None:
+            widget.hide()          # прячем, чтобы не мелькал как отдельное окно
+            widget.setParent(None) # отсоединяем от родителя, НО не удаляем
+        # если item.layout() — это вложенная компоновка, её тоже можно
+        # отсоединить/удалить отдельно, если она больше не нужна
 
 class StatusBar(QWidget):
     def __init__(self):
@@ -51,7 +64,6 @@ class StatusBar(QWidget):
 
     def showMessage(self, text, timeout=0):
         self.label.setText(text)
-
 
 class TitleBar(QWidget):
     BUTTON_SIZE = 28
@@ -169,6 +181,10 @@ class MainForm(QWidget, main_ui_form):
     def __init__(self):
         super().__init__()
         self.setupUi(self)
+        self.verticalLayout_3.addWidget(QLabel("Не стоит ни одного расширения на просмотр содержимого файлов"))
+        self.down_panel_content.addWidget(QLabel("Не стоит ни одного расширения на контент для нижней панели"))
+
+        
 
 class MainWindow(QMainWindow):
     RESIZE_BORDER = 8
@@ -190,6 +206,10 @@ class MainWindow(QMainWindow):
 
         self._load_stylesheet()
         self._build_ui()
+
+        self.content_view_plugins_functions = {}
+
+        self.init_plugins()
         QApplication.instance().installEventFilter(self)
 
     def _build_ui(self):
@@ -216,9 +236,6 @@ class MainWindow(QMainWindow):
         self.custom_status_bar = StatusBar()
         inner.addWidget(self.custom_status_bar)
         self._build_menu()
-
-        self.main_widget.verticalLayout_3.addWidget(QLabel("Не стоит ни одного расширения на просмотр содержимого файлов"))
-        self.main_widget.down_panel_content.addWidget(QLabel("Не стоит ни одного расширения на контент для нижней панели"))
 
     def _build_menu(self):
         self.file_menu = QMenu("Файл", self)
@@ -341,6 +358,24 @@ class MainWindow(QMainWindow):
 
         self.setGeometry(geometry)
 
+    def init_plugins(self):
+        enabled_plugins = os.listdir("plugins/enabled")
+        for plug in enabled_plugins:
+            if plug.split(".")[-1] == "py":
+                self.start_plugin(f"plugins/enabled/{plug}")
+            else:
+                log(f"Error load plugin {plug} - it is not PY file")
+
+    def start_plugin(self, filepath:str):
+        with open(filepath, "r", encoding="utf-8") as file:
+            data = file.read()
+            file.close()
+        exec(data, {"main_widget" : self.main_widget,
+                    "title_bar" : self.title_bar,
+                    "status_bar" : self.custom_status_bar,
+                    "self" : self,
+                    "clear_layout" : detach_all_widgets,
+                    })
 
 
 
