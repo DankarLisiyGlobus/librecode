@@ -1,14 +1,17 @@
 import sys
 from pathlib import Path
 from PyQt6.QtCore import Qt, QRect, QEvent, QSize, QPoint
-from PyQt6.QtGui import QPainter, QPen, QColor, QIcon, QPixmap, QPainterPath
+from PyQt6.QtGui import QPainter, QPen, QColor, QIcon, QPixmap, QPainterPath, QGuiApplication
 from PyQt6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
-    QLabel, QPushButton, QLineEdit, QProgressBar, QTextEdit,
+    QLabel, QPushButton, QLineEdit, QProgressBar, QTextEdit, QFileDialog,
     QMenuBar, QFrame, QGraphicsDropShadowEffect, QMenu, QSizePolicy
 )
 from ui.main_ui import Ui_Form as main_ui_form
+from open_project_dialog import get_project_path
 import os
+
+
 
 def get_icon(kind):
     if kind == "app":
@@ -34,6 +37,7 @@ def detach_all_widgets(layout):
             widget.setParent(None) # отсоединяем от родителя, НО не удаляем
         # если item.layout() — это вложенная компоновка, её тоже можно
         # отсоединить/удалить отдельно, если она больше не нужна
+
 
 class StatusBar(QWidget):
     def __init__(self):
@@ -178,11 +182,16 @@ class TitleBar(QWidget):
         self._toggle_maximize()
 
 class MainForm(QWidget, main_ui_form):
-    def __init__(self):
+    def __init__(self, core):
         super().__init__()
+        self.core = core
         self.setupUi(self)
+        self.init_ui()
+
+    def init_ui(self):
         self.verticalLayout_3.addWidget(QLabel("Не стоит ни одного расширения на просмотр содержимого файлов"))
         self.down_panel_content.addWidget(QLabel("Не стоит ни одного расширения на контент для нижней панели"))
+
 
         
 
@@ -203,14 +212,25 @@ class MainWindow(QMainWindow):
         self._resize_edge = None
         self._start_geometry = None
         self._start_mouse = None
+        self._center()
 
         self._load_stylesheet()
         self._build_ui()
 
         self.content_view_plugins_functions = {}
+        self.run_code_plugins_functions = {}
 
         self.init_plugins()
+
+        self.PROJECT_FOLDER = None
+
         QApplication.instance().installEventFilter(self)
+
+    def _center(self):
+        screen = self.screen() or QGuiApplication.primaryScreen()
+        geo = self.frameGeometry()
+        geo.moveCenter(screen.availableGeometry().center())
+        self.move(geo.topLeft())
 
     def _build_ui(self):
         self.outer_container = QWidget()
@@ -259,7 +279,7 @@ class MainWindow(QMainWindow):
         self.setStyleSheet(css.read_text(encoding="utf-8"))
 
     def _create_content(self):
-        return MainForm()
+        return MainForm(self)
 
     def changeEvent(self, event):
         if event.type() == QEvent.Type.WindowStateChange:
@@ -377,10 +397,14 @@ class MainWindow(QMainWindow):
                     "clear_layout" : detach_all_widgets,
                     })
 
+    def init_folder(self):
+        self.PROJECT_FOLDER = get_project_path(self)
 
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
     window = MainWindow()
     window.show()
+    if window.PROJECT_FOLDER is None:
+        window.init_folder()
     sys.exit(app.exec())
