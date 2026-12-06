@@ -1,7 +1,7 @@
 import sys
 from pathlib import Path
-from PyQt6.QtCore import Qt, QRect, QEvent, QSize, QPoint
-from PyQt6.QtGui import QPainter, QPen, QColor, QIcon, QPixmap, QPainterPath, QGuiApplication
+from PyQt6.QtCore import Qt, QRect, QEvent, QSize, QPoint, QDir, QModelIndex
+from PyQt6.QtGui import QPainter, QPen, QColor, QIcon, QPixmap, QPainterPath, QGuiApplication, QFileSystemModel
 from PyQt6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout,
     QLabel, QPushButton, QLineEdit, QProgressBar, QTextEdit, QFileDialog,
@@ -9,8 +9,8 @@ from PyQt6.QtWidgets import (
 )
 from ui.main_ui import Ui_Form as main_ui_form
 from open_project_dialog import get_project_path
+from files_view import FoldersFirstProxy, LeftChevronDelegate
 import os
-
 
 
 def get_icon(kind):
@@ -24,9 +24,19 @@ def get_icon(kind):
         return QIcon("icons/maxsize.svg")
     elif kind == "close":
         return QIcon("icons/close.svg")
+    elif kind == "settings":
+        return QIcon("icons/settings.svg")
+    elif kind == "run":
+        return QIcon("icons/run.svg")
+    elif kind == "down_panel":
+        return QIcon("icons/down_panel.svg")
+    elif kind == "left_panel":
+        return QIcon("icons/left_panel.svg")
+
 
 def log(data):
     print(data)
+
 
 def detach_all_widgets(layout):
     while layout.count():
@@ -34,7 +44,7 @@ def detach_all_widgets(layout):
         widget = item.widget()
         if widget is not None:
             widget.hide()          # прячем, чтобы не мелькал как отдельное окно
-            widget.setParent(None) # отсоединяем от родителя, НО не удаляем
+            widget.setParent(None)  # отсоединяем от родителя, НО не удаляем
         # если item.layout() — это вложенная компоновка, её тоже можно
         # отсоединить/удалить отдельно, если она больше не нужна
 
@@ -69,6 +79,7 @@ class StatusBar(QWidget):
     def showMessage(self, text, timeout=0):
         self.label.setText(text)
 
+
 class TitleBar(QWidget):
     BUTTON_SIZE = 28
     ICON_SIZE = 18
@@ -86,8 +97,9 @@ class TitleBar(QWidget):
         layout.setSpacing(6)
 
         self.w_icon = QLabel()
-        self.w_icon.setPixmap(QPixmap("icons/icon.svg").scaled(self.ICON_SIZE,self.ICON_SIZE))
-        self.w_icon.setMaximumSize(self.BUTTON_SIZE,self.BUTTON_SIZE)
+        self.w_icon.setPixmap(
+            QPixmap("icons/icon.svg").scaled(self.ICON_SIZE, self.ICON_SIZE))
+        self.w_icon.setMaximumSize(self.BUTTON_SIZE, self.BUTTON_SIZE)
 
         self.menu_bar = QMenuBar()
         self.menu_bar.setNativeMenuBar(False)
@@ -181,19 +193,6 @@ class TitleBar(QWidget):
     def mouseDoubleClickEvent(self, event):
         self._toggle_maximize()
 
-class MainForm(QWidget, main_ui_form):
-    def __init__(self, core):
-        super().__init__()
-        self.core = core
-        self.setupUi(self)
-        self.init_ui()
-
-    def init_ui(self):
-        self.verticalLayout_3.addWidget(QLabel("Не стоит ни одного расширения на просмотр содержимого файлов"))
-        self.down_panel_content.addWidget(QLabel("Не стоит ни одного расширения на контент для нижней панели"))
-
-
-        
 
 class MainWindow(QMainWindow):
     RESIZE_BORDER = 8
@@ -386,19 +385,110 @@ class MainWindow(QMainWindow):
             else:
                 log(f"Error load plugin {plug} - it is not PY file")
 
-    def start_plugin(self, filepath:str):
+    def start_plugin(self, filepath: str):
         with open(filepath, "r", encoding="utf-8") as file:
             data = file.read()
             file.close()
-        exec(data, {"main_widget" : self.main_widget,
-                    "title_bar" : self.title_bar,
-                    "status_bar" : self.custom_status_bar,
-                    "self" : self,
-                    "clear_layout" : detach_all_widgets,
+        exec(data, {"main_widget": self.main_widget,
+                    "title_bar": self.title_bar,
+                    "status_bar": self.custom_status_bar,
+                    "self": self,
+                    "clear_layout": detach_all_widgets,
                     })
 
     def init_folder(self):
         self.PROJECT_FOLDER = get_project_path(self)
+        self.main_widget.init_project()
+
+
+class MainForm(QWidget, main_ui_form):
+    def __init__(self, core : MainWindow):
+        super().__init__()
+        self.core = core
+        self.setupUi(self)
+        self.init_ui()
+
+    def init_ui(self):
+        self.verticalLayout_3.addWidget(
+            QLabel("Не стоит ни одного расширения на просмотр содержимого файлов"))
+        self.down_panel_content.addWidget(
+            QLabel("Не стоит ни одного расширения на контент для нижней панели"))
+        self.files_button.setObjectName("left_pad_menu_button")
+
+
+        self.settings_button.setObjectName("left_pad_menu_button")
+        self.settings_button.setText("")
+        self.settings_button.setIcon(get_icon("settings"))
+        self.settings_button.setIconSize(QSize(32, 32))
+
+        self.down_panel_close_but.setText("")
+        self.down_panel_close_but.setObjectName("icon_but")
+        self.down_panel_close_but.setIcon(get_icon("close"))
+        self.down_panel_close_but.setIconSize(QSize(12, 12))
+        self.down_panel_close_but.setFixedSize(QSize(16, 16))
+
+        
+
+    def init_project(self):
+        name = os.path.split(self.core.PROJECT_FOLDER)[1]
+        self.explorer_label.setText(f"Проводник ({name})")
+        self.init_files_view()
+
+    def init_files_view(self):
+        root = self.core.PROJECT_FOLDER
+
+        self._file_model = QFileSystemModel(self)
+        self._file_model.setFilter(
+            QDir.Filter.AllDirs | QDir.Filter.Files | QDir.Filter.NoDotAndDotDot
+        )
+        self._file_model.setRootPath(root)
+
+        self._proxy = FoldersFirstProxy(self)
+        self._proxy.setSourceModel(self._file_model)
+        self._proxy.setDynamicSortFilter(True)
+
+        self.FILES_view.setModel(self._proxy)
+        self.FILES_view.setRootIndex(
+            self._proxy.mapFromSource(self._file_model.index(root))
+        )
+        self.FILES_view.setHeaderHidden(True)
+        self.FILES_view.setAnimated(False)
+        self.FILES_view.setUniformRowHeights(True)
+        self.FILES_view.setSortingEnabled(True)
+        self.FILES_view.sortByColumn(0, Qt.SortOrder.AscendingOrder)
+        self.FILES_view.setRootIsDecorated(False)
+
+        for col in (1, 2, 3):
+            self.FILES_view.hideColumn(col)
+
+        self.FILES_view.clicked.connect(self._on_file_clicked)
+        self.FILES_view.doubleClicked.connect(self._on_file_double_clicked)
+
+    def _on_file_clicked(self, proxy_index: QModelIndex):
+        if not proxy_index.isValid():
+            return
+        src = self._proxy.mapToSource(proxy_index)
+        if self._file_model.isDir(src):
+            self.FILES_view.setExpanded(
+                proxy_index, not self.FILES_view.isExpanded(proxy_index)
+            )
+        else:
+            self.core.custom_status_bar.showMessage(
+                self._file_model.filePath(src))
+
+    def _on_file_double_clicked(self, proxy_index: QModelIndex):
+        src = self._proxy.mapToSource(proxy_index)
+        if not self._file_model.isDir(src):
+            self.core.open_file(self._file_model.filePath(src))
+
+    def refresh_files_view(self):
+        """Ручной refresh — если файлы создаются/удаляются из кода."""
+        root = self.core.PROJECT_FOLDER
+        if os.path.isdir(root):
+            self._file_model.setRootPath(root)
+            self.FILES_view.setRootIndex(
+                self._proxy.mapFromSource(self._file_model.index(root))
+            )
 
 
 if __name__ == "__main__":

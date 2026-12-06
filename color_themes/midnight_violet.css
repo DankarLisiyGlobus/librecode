@@ -502,3 +502,20 @@ QMessageBox QLabel { color: #d8d8e8; }
     border-top-left-radius: 0;
     border-bottom-left-radius: 10px;
 }
+/* ===== Маленькая иконка-кнопка (18×18) ===== */
+#icon_but {
+    background: transparent;
+    color: #d8d8e8;
+    border: none;
+    border-radius: 3px;
+    padding: 0;
+    min-width: 18px;
+    max-width: 18px;
+    min-height: 18px;
+    max-height: 18px;
+}
+#icon_but:hover { background: #2a2a3f; }
+#icon_but:pressed { background: #3a3a52; }
+#icon_but:checked { background: #2d2d44; }
+#icon_but:focus { outline: none; }
+#icon_but:disabled { color: #5a5a6e; }

@@ -499,3 +499,38 @@ QMessageBox QLabel { color: #333333; }
     border-top-left-radius: 0;
     border-bottom-left-radius: 10px;
 }
+/* ===== Маленькая кнопка левой панели (18×18) ===== */
+#left_pad_menu_button_small {
+    background: transparent;
+    color: #333333;
+    border: none;
+    border-radius: 3px;
+    padding: 0;
+    min-width: 18px;
+    max-width: 18px;
+    min-height: 18px;
+    max-height: 18px;
+    qproperty-iconSize: 12px 12px;
+}
+#left_pad_menu_button_small:hover { background: #e0e0e0; }
+#left_pad_menu_button_small:pressed { background: #cfcfcf; }
+#left_pad_menu_button_small:checked { background: #dcdcdc; }
+#left_pad_menu_button_small:focus { outline: none; }
+#left_pad_menu_button_small:disabled { color: #a0a0a0; }
+/* ===== Маленькая иконка-кнопка (18×18) ===== */
+#icon_but {
+    background: transparent;
+    color: #333333;
+    border: none;
+    border-radius: 3px;
+    padding: 0;
+    min-width: 18px;
+    max-width: 18px;
+    min-height: 18px;
+    max-height: 18px;
+}
+#icon_but:hover { background: #e0e0e0; }
+#icon_but:pressed { background: #cfcfcf; }
+#icon_but:checked { background: #dcdcdc; }
+#icon_but:focus { outline: none; }
+#icon_but:disabled { color: #a0a0a0; }

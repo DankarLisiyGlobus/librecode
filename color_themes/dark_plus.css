@@ -503,3 +503,21 @@ QProgressBar:disabled { color: #6b6b6b; }
     border-top-left-radius: 0;
     border-bottom-left-radius: 10px;
 }
+
+/* ===== Маленькая иконка-кнопка (18×18) ===== */
+#icon_but {
+    background: transparent;
+    color: #cccccc;
+    border: none;
+    border-radius: 3px;
+    padding: 0;
+    min-width: 18px;
+    max-width: 18px;
+    min-height: 18px;
+    max-height: 18px;
+}
+#icon_but:hover { background: #3a3a3a; }
+#icon_but:pressed { background: #4a4a4a; }
+#icon_but:checked { background: #37373d; }
+#icon_but:focus { outline: none; }
+#icon_but:disabled { color: #6b6b6b; }

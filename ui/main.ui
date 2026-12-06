@@ -18,7 +18,7 @@
     <widget class="QFrame" name="left_menu_panel">
      <layout class="QVBoxLayout" name="verticalLayout">
       <item>
-       <widget class="QPushButton" name="left_pad_menu_button">
+       <widget class="QPushButton" name="files_button">
         <property name="minimumSize">
          <size>
           <width>0</width>
@@ -56,7 +56,7 @@
        </spacer>
       </item>
       <item>
-       <widget class="QPushButton" name="left_pad_menu_button_2">
+       <widget class="QPushButton" name="settings_button">
         <property name="minimumSize">
          <size>
           <width>0</width>
@@ -85,14 +85,14 @@
      <widget class="QFrame" name="left_panel">
       <layout class="QVBoxLayout" name="verticalLayout_2">
        <item>
-        <widget class="QLabel" name="label">
+        <widget class="QLabel" name="explorer_label">
          <property name="text">
           <string>Проводник</string>
          </property>
         </widget>
        </item>
        <item>
-        <widget class="QListWidget" name="listWidget"/>
+        <widget class="QTreeView" name="FILES_view"/>
        </item>
       </layout>
      </widget>
