@@ -112,19 +112,23 @@ class TitleBar(QWidget):
         layout.addWidget(self.menu_bar)
         layout.addStretch()
 
+        self.left_panel_but = self._make_button("left_panel", "btnMin")
+        self.down_panel_but = self._make_button("down_panel", "btnMin")
+
         self.btn_min = self._make_button("min", "btnMin", parent.showMinimized)
         self.btn_max = self._make_button(
             "max", "btnMax", self._toggle_maximize)
         self.btn_close = self._make_button("close", "btnClose", parent.close)
 
-    def _make_button(self, kind, name, slot):
+    def _make_button(self, kind, name, slot = None):
         button = QPushButton()
         button.setObjectName(name)
         button.setIcon(get_icon(kind))
         button.setIconSize(QSize(12, 12))
         button.setFixedSize(self.BUTTON_SIZE, self.BUTTON_SIZE)
         button.setCursor(Qt.CursorShape.ArrowCursor)
-        button.clicked.connect(slot)
+        if slot != None:
+            button.clicked.connect(slot)
         self.layout().addWidget(button)
         return button
 
@@ -400,7 +404,6 @@ class MainWindow(QMainWindow):
         self.PROJECT_FOLDER = get_project_path(self)
         self.main_widget.init_project()
 
-
 class MainForm(QWidget, main_ui_form):
     def __init__(self, core : MainWindow):
         super().__init__()
@@ -427,7 +430,8 @@ class MainForm(QWidget, main_ui_form):
         self.down_panel_close_but.setIconSize(QSize(12, 12))
         self.down_panel_close_but.setFixedSize(QSize(16, 16))
 
-        
+        self.core.title_bar.left_panel_but.clicked.connect(self.left_panel_turn)
+        self.core.title_bar.down_panel_but.clicked.connect(self.down_panel_turn)
 
     def init_project(self):
         name = os.path.split(self.core.PROJECT_FOLDER)[1]
@@ -490,6 +494,15 @@ class MainForm(QWidget, main_ui_form):
                 self._proxy.mapFromSource(self._file_model.index(root))
             )
 
+    def left_panel_turn(self):
+        new_sost = not self.left_panel.isVisible()
+        self.left_panel.setVisible(new_sost)
+        print(new_sost)
+
+    def down_panel_turn(self):
+        new_sost = not self.down_panel.isVisible()
+        self.down_panel.setVisible(new_sost)
+        print(new_sost)
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
